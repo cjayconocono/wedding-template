@@ -1,0 +1,28 @@
+/* The dashboard favours clarity over ornament. */
+.admin { min-height: 100svh; background: #f6f3ee; color: #2b1d15; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .9375rem; line-height: 1.5; }
+.admin h1, .admin h2, .admin h3 { font-family: inherit; font-weight: 650; line-height: 1.3; }
+.admin h1 { font-size: 1.35rem; margin: 0 0 1rem; }
+.admin h2 { font-size: 1.05rem; margin: 1.5rem 0 .75rem; }
+.admin .panel { background: #fff; border: 1px solid #e0d7c9; border-radius: 8px; padding: 1rem; }
+.admin .abtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.5rem; padding: .4rem .9rem; border-radius: 6px; border: 1px solid #b7a78f; background: #fff; color: inherit; font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+.admin .abtn:hover { background: #f1ece3; }
+.admin .abtn.primary { background: #462d20; border-color: #462d20; color: #fff; }
+.admin .abtn.danger { color: #8e2b1d; border-color: #d8a49b; }
+.admin .abtn:disabled { opacity: .5; cursor: not-allowed; }
+.admin .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.admin .ainput { width: 100%; min-height: 2.5rem; padding: .4rem .6rem; border: 1px solid #b7a78f; border-radius: 6px; background: #fff; color: inherit; font: inherit; font-size: 1rem; }
+.admin .alabel { display: block; font-size: .8125rem; font-weight: 600; }
+.admin .alabel > .ainput { margin-top: .25rem; font-weight: 400; }
+.admin .check { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; font-size: .875rem; }
+.admin .check input { width: 1.05rem; height: 1.05rem; accent-color: #462d20; }
+.admin .grid2 { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.admin .rows { display: flex; flex-direction: column; gap: .5rem; padding: 0; margin: 0; list-style: none; }
+.admin .badge { display: inline-block; padding: .05rem .55rem; border-radius: 99px; font-size: .75rem; font-weight: 700; background: #eee7da; }
+.admin .badge.ok { background: #dcefd9; color: #1f5c1a; }
+.admin .badge.no { background: #f6dcd7; color: #8e2b1d; }
+.admin .badge.wait { background: #fbeecb; color: #6e4d05; }
+.admin .muted { color: #6b5a4c; font-size: .8125rem; }
+.admin .alert { padding: .7rem .9rem; border-radius: 6px; background: #f6dcd7; color: #6f1f14; }
+.admin .notice { padding: .7rem .9rem; border-radius: 6px; background: #dcefd9; color: #1f5c1a; }
+.admin dialog { width: min(94vw, 34rem); max-height: 90dvh; margin: auto; padding: 1.25rem; border: 0; border-radius: 10px; color: inherit; overflow-y: auto; }
+.admin dialog::backdrop { background: rgb(30 18 10 / .55); }

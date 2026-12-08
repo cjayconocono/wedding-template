@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useSite } from '../../composables/useSite'
 import { siteUrl } from '../../config/wedding'
+import { downloadFile } from '../../utils/download'
 import { buildIcs, googleCalendarUrl, outlookCalendarUrl, type CalendarEvent } from '../../utils/calendar'
 
 defineProps<{ label?: string }>()
@@ -25,12 +26,7 @@ const event = computed<CalendarEvent>(() => {
 })
 
 function download() {
-  const url = URL.createObjectURL(new Blob([buildIcs(event.value)], { type: 'text/calendar;charset=utf-8' }))
-  const link = Object.assign(document.createElement('a'), { href: url, download: 'donna-and-rain-wedding.ics' })
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  downloadFile('donna-and-rain-wedding.ics', buildIcs(event.value), 'text/calendar;charset=utf-8')
   menu.value?.removeAttribute('open')
 }
 </script>
