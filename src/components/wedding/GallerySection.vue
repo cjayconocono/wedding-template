@@ -13,7 +13,7 @@ const selected = ref<number | null>(null)
   <section id="gallery" class="section on-dark" aria-labelledby="gallery-title">
     <div class="wrap">
       <SectionHeading id="gallery-title" eyebrow="Captured moments" title="Gallery" />
-      <ul v-if="content.gallery.length" class="columns-2 gap-3 md:columns-3">
+      <ul v-if="content.gallery.length" class="columns-2 gap-3" :class="content.gallery.length < 5 ? 'mx-auto max-w-2xl' : 'md:columns-3'">
         <li v-for="(photo, i) in content.gallery" :key="photo.src" v-reveal class="mb-3 break-inside-avoid">
           <button type="button" class="block w-full cursor-zoom-in overflow-hidden border border-gold/60 p-1" :aria-label="`Open photo: ${photo.alt}`" @click="selected = i">
             <img :src="photo.thumb || photo.src" :alt="photo.alt" :width="photo.width" :height="photo.height" loading="lazy" decoding="async" class="h-auto w-full transition-transform duration-500 hover:scale-105" />

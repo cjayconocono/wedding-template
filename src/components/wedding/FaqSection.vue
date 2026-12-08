@@ -23,7 +23,7 @@ const { content } = useSite()
       </div>
       <p v-if="content.coordinator.name" class="mt-8 text-center">
         Wedding coordinator: <strong>{{ content.coordinator.name }}</strong>
-        <a v-if="content.coordinator.phone" class="underline" :href="`tel:${content.coordinator.phone.replace(/[^+\d]/g, '')}`">{{ content.coordinator.phone }}</a>
+        <a v-if="content.coordinator.phone" class="mt-1 block underline" :href="`tel:${content.coordinator.phone.replace(/[^+\d]/g, '')}`">{{ content.coordinator.phone }}</a>
       </p>
     </div>
   </section>

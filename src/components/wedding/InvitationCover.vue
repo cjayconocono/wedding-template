@@ -102,10 +102,21 @@ onBeforeUnmount(() => clearTimeout(timer))
 .seal span { font-size: calc(var(--w) * .075); }
 .addressee { position: absolute; z-index: 2; bottom: 4%; left: 8%; right: 8%; font-size: calc(var(--w) * .075); line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.inner > :not(.envelope) { transition: opacity .4s ease; }
+.opening .inner > :not(.envelope) { opacity: 0; }
 .opening .seal { opacity: 0; scale: 1.35; }
 .opening .addressee { opacity: 0; transition: opacity .3s; }
 .opening .flap { transform: rotateX(180deg); z-index: 0; }
 .opening .letter { transform: translateY(-48%) scale(1.04); }
 .cover.opening { animation: leave .55s ease 1.35s forwards; }
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
+
+/* Phones held sideways: shrink everything so the button stays on screen. */
+@media (max-height: 32rem) {
+  .cover { padding: .75rem; }
+  .names { font-size: 2.25rem; margin: 0; }
+  .envelope { --w: 32vh; margin-top: 1.25rem; }
+  .message { min-height: 0; max-width: 34rem; margin: .5rem auto; font-size: .8125rem; line-height: 1.45; }
+  .opening .letter { transform: translateY(-30%); }
+}
 </style>

@@ -80,4 +80,5 @@ const { content } = useSite()
 .bob { animation: bob 2.2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(6px); } }
 @media (min-width: 64rem) { .portrait { object-position: var(--focus-lg); } }
+@media (max-width: 22.4rem) { .date { font-size: .95rem; letter-spacing: .06em; } }
 </style>

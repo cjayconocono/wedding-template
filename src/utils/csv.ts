@@ -31,7 +31,7 @@ export function parseCsv(input: string): string[][] {
       if (char !== '"') field += char
       else if (text[i + 1] === '"') { field += '"'; i++ }
       else quoted = false
-    } else if (char === '"') quoted = true
+    } else if (char === '"' && field === '') quoted = true
     else if (char === ',') { row.push(field); field = '' }
     else if (char === '\n') endRow()
     else if (char === '\r') { if (text[i + 1] !== '\n') endRow() }

@@ -22,6 +22,12 @@ describe('parseCsv', () => {
   })
 })
 
+describe('parseCsv with nicknames', () => {
+  it('keeps quotation marks that appear inside an unquoted field', () => {
+    expect(parseCsv('Juan "JJ" Cruz,2')).toEqual([['Juan "JJ" Cruz', '2']])
+  })
+})
+
 describe('parseGuestImport', () => {
   const header = 'name,seats,type,category,email,phone,notes,message\n'
 

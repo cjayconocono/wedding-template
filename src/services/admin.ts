@@ -1,5 +1,8 @@
 /** Admin operations. Authorisation is enforced by firestore.rules, not here. */
-import { connectAuthEmulator, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type Auth } from 'firebase/auth'
+import {
+  browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged,
+  signInWithEmailAndPassword, signOut, type Auth,
+} from 'firebase/auth'
 import {
   collection, deleteDoc, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch,
 } from 'firebase/firestore/lite'
@@ -16,7 +19,8 @@ import { db, firebaseApp } from './firebase'
 let authInstance: Auth | undefined
 function auth(): Auth {
   if (!authInstance) {
-    authInstance = getAuth(firebaseApp())
+    // No popup/redirect resolver: email sign-in needs none, and it keeps third-party scripts out.
+    authInstance = initializeAuth(firebaseApp(), { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
     if (useEmulators) connectAuthEmulator(authInstance, 'http://127.0.0.1:9099', { disableWarnings: true })
   }
   return authInstance

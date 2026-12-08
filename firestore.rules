@@ -126,6 +126,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Collection reads (used by the admin backup) are for admins only.
+    match /public/{document} {
+      allow read: if isAdmin();
+    }
+
     match /public/content {
       allow get: if true;
       allow create, update: if isAdmin() && validSettings(request.resource.data);

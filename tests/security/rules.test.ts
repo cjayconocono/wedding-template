@@ -221,6 +221,11 @@ describe('admin and public content', () => {
     await assertSucceeds(setDoc(doc(db, 'public/content'), settings()))
     await assertSucceeds(getDoc(doc(db, 'administrators/boss')))
   })
+  it('lets admins read every collection that goes into a backup', async () => {
+    for (const name of ['invitations', 'guests', 'rsvps', 'guestbook', 'wishes', 'public', 'admin']) {
+      await assertSucceeds(getDocs(collection(admin(), name)))
+    }
+  })
   it('validates what admins store so rules stay enforceable', async () => {
     await assertFails(setDoc(doc(admin(), 'invitations/FFFFFFFFFFFFFFFFFFFFFF'), invitation({ seats: 11 })))
     await assertFails(setDoc(doc(admin(), 'invitations/guessable'), invitation()))
