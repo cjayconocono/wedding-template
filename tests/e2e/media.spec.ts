@@ -31,7 +31,10 @@ test('gallery lightbox supports buttons, keys, swipe and Escape', async ({ page 
 })
 
 test('music starts from the Open Invitation tap and can be paused', async ({ page }) => {
-  await openInvitation(page)
+  await page.goto('/')
+  // This test's track is published content; wait for it. A real track ships with the code.
+  await expect(page.locator('#gallery')).toBeAttached()
+  await page.getByRole('button', { name: 'Open Invitation' }).click()
   const button = page.getByRole('button', { name: 'Background music' })
   await expect(button).toHaveAttribute('aria-pressed', 'true')
   await button.click()

@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { useMusic } from '../../composables/useMusic'
 import { useSite } from '../../composables/useSite'
 
 const { content } = useSite()
 const { playing, failed, play, pause } = useMusic()
+// The "off" switch can arrive after the guest has already tapped Open Invitation.
+watch(() => content.value.music.enabled, (enabled) => !enabled && pause(), { immediate: true })
+
 const toggle = () => (playing.value ? pause() : play(content.value.music.src, content.value.music.volume))
 </script>
 
