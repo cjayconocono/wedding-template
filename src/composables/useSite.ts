@@ -55,10 +55,16 @@ async function loadInvitation() {
   }
 }
 
+/** Let the cover and its fonts paint before downloading the database library. */
+const afterFirstPaint = () =>
+  Promise.resolve(document.fonts?.ready).then(() => new Promise((resolve) => setTimeout(resolve, 60)))
+
 let started = false
-export function startSite() {
+export async function startSite() {
   if (started) return
   started = true
+  // A personal link needs the guest's name on the cover, so it cannot wait.
+  if (!params.has('invite')) await afterFirstPaint()
   // If published content cannot be read, the built-in defaults stay on screen.
   if (isConfigured) loadContent().catch((error) => console.warn('Using built-in content:', error.code ?? error))
   loadInvitation()

@@ -208,6 +208,13 @@ export async function publishSite({ content, settings, gifts }: SiteModel): Prom
   await batch.commit()
 }
 
+/** Changes only switches, on top of whatever is published right now. */
+export async function publishSettings(changes: Partial<RsvpSettings>): Promise<void> {
+  const site = await loadSite()
+  Object.assign(site.settings, changes)
+  await publishSite(site)
+}
+
 // ---------- Backup ----------
 
 export async function exportBackup(): Promise<string> {

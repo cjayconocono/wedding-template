@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { describeError } from '../../composables/useGuests'
-import { loadSite, loadWishes, moderateWish, publishSite, type SiteModel, type WishEntry } from '../../services/admin'
+import { loadSite, loadWishes, moderateWish, publishSettings, type SiteModel, type WishEntry } from '../../services/admin'
 import { formatManilaDate } from '../../utils/time'
 
 const wishes = ref<WishEntry[]>([])
@@ -32,8 +32,8 @@ const act = (entry: WishEntry, action: 'approved' | 'rejected' | 'hidden' | 'del
   })
 }
 const toggle = (enabled: boolean) => run(async () => {
+  await publishSettings({ guestbookEnabled: enabled })
   site.value!.settings.guestbookEnabled = enabled
-  await publishSite(site.value!)
 })
 
 onMounted(() => run(reload))

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import AdminDialog from '../../components/admin/AdminDialog.vue'
 import { describeError, useGuests } from '../../composables/useGuests'
-import { clearRsvp, loadSite, publishSite, saveRsvp, type SiteModel } from '../../services/admin'
+import { clearRsvp, loadSite, publishSettings, saveRsvp, type SiteModel } from '../../services/admin'
 import type { GuestRecord, RsvpInput } from '../../types/records'
 import { fromManilaInput, toManilaInput } from '../../utils/adminForms'
 import { downloadCsv } from '../../utils/download'
@@ -43,8 +43,8 @@ async function run(task: () => Promise<unknown>, done = '') {
 }
 
 const saveSettings = () => run(async () => {
-  site.value!.settings.rsvpDeadline = fromManilaInput(deadline.value)
-  await publishSite(site.value!)
+  const { rsvpEnabled, allowRsvpEdits } = site.value!.settings
+  await publishSettings({ rsvpEnabled, allowRsvpEdits, rsvpDeadline: fromManilaInput(deadline.value) })
 }, 'RSVP settings published.')
 
 function edit(guest: GuestRecord) {

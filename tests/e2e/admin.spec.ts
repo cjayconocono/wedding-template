@@ -180,3 +180,30 @@ test('moderates the guestbook', async ({ page, context }) => {
   await expect(guest.locator('#guestbook')).toContainText('Open your personal invitation link')
   await expect(guest.locator('#guestbook')).not.toContainText('Test wish message')
 })
+
+test('saving a switch does not undo content published meanwhile by someone else', async ({ page }) => {
+  await signIn(page, ADMIN, '/admin/rsvps')
+  await expect(page.getByLabel('RSVP is open')).toBeVisible()
+  // The other partner publishes while this page is still open.
+  await seed('admin/content', { draft: { receptionTime: '7:00 PM' }, gifts: {} })
+  await seed('public/content', settings({ content: { receptionTime: '7:00 PM' } }))
+
+  await page.getByLabel('Guests may change their reply').uncheck()
+  await page.getByRole('button', { name: 'Save RSVP settings' }).click()
+  await expect(page.getByText('RSVP settings published.')).toBeVisible()
+  expect(await read('public/content')).toMatchObject({ content: { receptionTime: '7:00 PM' }, allowRsvpEdits: false })
+
+  await page.getByRole('link', { name: 'Guestbook' }).click()
+  await expect(page.getByLabel(/Guestbook is open/)).toBeVisible()
+  await seed('admin/content', { draft: { receptionTime: '7:30 PM' }, gifts: {} })
+  await page.getByLabel(/Guestbook is open/).check()
+  await expect.poll(async () => (await read('public/content'))?.guestbookEnabled).toBe(true)
+  expect(await read('public/content')).toMatchObject({ content: { receptionTime: '7:30 PM' }, allowRsvpEdits: false })
+
+  await page.getByRole('link', { name: 'Content' }).click()
+  await page.getByLabel('Reception time').fill('8:00 PM')
+  await seed('public/content', settings({ guestbookEnabled: true, allowRsvpEdits: false, rsvpEnabled: false }))
+  await page.getByRole('button', { name: 'Publish changes' }).click()
+  await expect(page.getByText('Published.')).toBeVisible()
+  expect(await read('public/content')).toMatchObject({ content: { receptionTime: '8:00 PM' }, rsvpEnabled: false, allowRsvpEdits: false })
+})

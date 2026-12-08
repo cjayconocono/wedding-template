@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 
 /**
  * `vite preview` sends the same security headers as Firebase Hosting, so a
@@ -21,8 +21,26 @@ function hostingHeaders(): Record<string, string> {
   return headers
 }
 
+/** Fetch the cover's two fonts alongside the page instead of after the CSS. */
+function preloadCoverFonts(): Plugin {
+  return {
+    name: 'preload-cover-fonts',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, { bundle }) =>
+        Object.keys(bundle ?? {})
+          .filter((file) => /(pinyon-script-latin-400|cormorant-garamond-latin-600)-normal-[\w-]+\.woff2$/.test(file))
+          .map((file) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${file}`, crossorigin: '' },
+            injectTo: 'head' as const,
+          })),
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), tailwindcss()],
+  plugins: [vue(), tailwindcss(), preloadCoverFonts()],
   // Keep fonts and images as files so the Content-Security-Policy stays strict.
   build: { assetsInlineLimit: 0 },
   server: { port: 5183 },

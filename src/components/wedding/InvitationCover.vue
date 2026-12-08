@@ -104,6 +104,9 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 .inner > :not(.envelope) { transition: opacity .4s ease; }
 .opening .inner > :not(.envelope) { opacity: 0; }
+/* The card is sealed inside until opened, so don't paint its text before then. */
+.letter > * { visibility: hidden; }
+.opening .letter > * { visibility: visible; }
 .opening .seal { opacity: 0; scale: 1.35; }
 .opening .addressee { opacity: 0; transition: opacity .3s; }
 .opening .flap { transform: rotateX(180deg); z-index: 0; }

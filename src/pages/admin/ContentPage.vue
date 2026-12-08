@@ -50,6 +50,8 @@ async function publish() {
   model.content.entourage.forEach((group, i) => (group.order = i))
   busy.value = true
   try {
+    // RSVP and guestbook switches belong to other pages: keep their latest values.
+    model.settings = (await loadSite()).settings
     await publishSite(model)
     saved.value = JSON.stringify(model)
     notice.value = 'Published. Guests see the changes the next time they open the invitation.'
