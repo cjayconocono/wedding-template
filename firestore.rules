@@ -1,0 +1,158 @@
+rules_version = '2';
+
+// Default deny: anything not matched below is refused.
+// An invitation token (the document id) is the guest's only credential.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/administrators/$(request.auth.uid));
+    }
+
+    function validToken(token) {
+      return token.matches('^[A-Za-z0-9_-]{22}$');
+    }
+
+    function invitationPath(token) {
+      return /databases/$(database)/documents/invitations/$(token);
+    }
+
+    function activeInvitation(token) {
+      return validToken(token)
+        && exists(invitationPath(token))
+        && get(invitationPath(token)).data.active == true;
+    }
+
+    // Published switches. Defaults apply until an admin first publishes.
+    function setting(name, fallback) {
+      return exists(/databases/$(database)/documents/public/content)
+        ? get(/databases/$(database)/documents/public/content).data.get(name, fallback)
+        : fallback;
+    }
+
+    function text(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    match /invitations/{token} {
+      allow get: if isAdmin() || (resource != null && resource.data.active == true);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && validToken(token) && validInvitation(request.resource.data);
+      allow delete: if isAdmin();
+
+      function validInvitation(d) {
+        return d.keys().hasOnly(['displayName', 'seats', 'type', 'message', 'active', 'createdAt', 'updatedAt'])
+          && text(d.displayName, 100) && d.displayName.size() > 0
+          && d.seats is int && d.seats >= 1 && d.seats <= 10
+          && d.type in ['individual', 'couple', 'family', 'group']
+          && text(d.message, 500)
+          && d.active is bool;
+      }
+    }
+
+    match /guests/{token} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['category', 'email', 'phone', 'notes', 'createdAt', 'updatedAt']);
+    }
+
+    match /rsvps/{token} {
+      allow get: if isAdmin() || activeInvitation(token);
+      allow list, delete: if isAdmin();
+
+      allow create: if rsvpOpen()
+        && validRsvp(request.resource.data)
+        && request.resource.data.submittedAt == request.time;
+
+      allow update: if rsvpOpen()
+        && setting('allowRsvpEdits', true) == true
+        && validRsvp(request.resource.data)
+        && request.resource.data.submittedAt == resource.data.submittedAt;
+
+      // Manual corrections by the couple, including after the deadline.
+      allow create, update: if isAdmin() && validRsvp(request.resource.data);
+
+      function rsvpOpen() {
+        return activeInvitation(token)
+          && setting('rsvpEnabled', true) == true
+          && (setting('rsvpDeadline', null) == null || request.time < setting('rsvpDeadline', null));
+      }
+
+      // Rules cannot loop, so the ten possible names are checked one by one.
+      function validName(names, i) {
+        return names.size() <= i || text(names[i], 80);
+      }
+
+      function validNames(names) {
+        return validName(names, 0) && validName(names, 1) && validName(names, 2) && validName(names, 3)
+          && validName(names, 4) && validName(names, 5) && validName(names, 6) && validName(names, 7)
+          && validName(names, 8) && validName(names, 9);
+      }
+
+      function validRsvp(d) {
+        return d.keys().hasOnly(['attending', 'count', 'attendeeNames', 'dietary', 'contact', 'message', 'submittedAt', 'updatedAt'])
+          && d.keys().hasAll(['attending', 'count', 'attendeeNames', 'dietary', 'contact', 'message', 'submittedAt', 'updatedAt'])
+          && d.attending is bool
+          && d.count is int
+          && (d.attending
+            ? d.count >= 1 && d.count <= get(invitationPath(token)).data.seats
+            : d.count == 0)
+          && d.attendeeNames is list
+          && d.attendeeNames.size() <= d.count
+          && validNames(d.attendeeNames)
+          && text(d.dietary, 500)
+          && text(d.contact, 100)
+          && text(d.message, 500)
+          && d.updatedAt == request.time;
+      }
+    }
+
+    // Wishes awaiting moderation. Private, because the id is the guest's token.
+    match /guestbook/{token} {
+      allow get: if isAdmin() || activeInvitation(token);
+      allow list, update, delete: if isAdmin();
+      allow create: if activeInvitation(token)
+        && setting('guestbookEnabled', false) == true
+        && request.resource.data.keys().hasOnly(['name', 'message', 'createdAt'])
+        && text(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+        && text(request.resource.data.message, 500) && request.resource.data.message.size() > 0
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Approved copies, stored under unrelated ids.
+    match /wishes/{wishId} {
+      allow read: if isAdmin() || setting('guestbookEnabled', false) == true;
+      allow write: if isAdmin();
+    }
+
+    match /public/content {
+      allow get: if true;
+      allow create, update: if isAdmin() && validSettings(request.resource.data);
+      allow delete: if isAdmin();
+
+      function validSettings(d) {
+        return d.content is map
+          && d.rsvpEnabled is bool
+          && d.allowRsvpEdits is bool
+          && d.guestbookEnabled is bool
+          && (d.rsvpDeadline == null || d.rsvpDeadline is timestamp);
+      }
+    }
+
+    match /public/gifts {
+      allow get: if isAdmin() || (resource != null && resource.data.enabled == true);
+      allow write: if isAdmin();
+    }
+
+    // Unpublished drafts, including hidden FAQs and disabled gift details.
+    match /admin/{document} {
+      allow read, write: if isAdmin();
+    }
+
+    // Created only in the Firebase console, never from the app.
+    match /administrators/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
