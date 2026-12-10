@@ -110,9 +110,10 @@ export const weddingConfig: WeddingContent = {
   closingMessage: 'Thank you for being part of our story. We cannot wait to celebrate with you.',
   closingPhoto: '',
   coordinator: { name: '', phone: '' },
-  // An original placeholder so the player works from day one. Replace it with the couple's own licensed song:
-  // put the file in public/music/ under a NEW name and change src (see docs/WEDDING_CONTENT_GUIDE.md).
-  music: { enabled: true, src: '/music/placeholder-theme.m4a', title: 'Placeholder music', volume: 0.45 },
+  // TEMPORARY song, kept out of git (public repo): public/music/wedding-song.m4a exists only on the deploying machine.
+  // If the file is missing the player hides itself. /music/placeholder-theme.m4a is an original fallback track.
+  // To change the music, put a file in public/music/ under a NEW name and change src (docs/WEDDING_CONTENT_GUIDE.md).
+  music: { enabled: true, src: '/music/wedding-song.m4a', title: 'Our song', volume: 0.45 },
   sections: {
     invitation: true, countdown: true, story: true, venues: true, timeline: true, entourage: true,
     attire: true, gallery: true, gifts: true, faq: true, rsvp: true, guestbook: true,

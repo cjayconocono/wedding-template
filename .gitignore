@@ -12,3 +12,7 @@ playwright-report/
 coverage/
 artifacts/
 *service-account*.json
+
+# Licensed/temporary song: never commit (the GitHub repo is public)
+/bg-music.*
+/public/music/wedding-song.*
