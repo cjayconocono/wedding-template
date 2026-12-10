@@ -30,6 +30,13 @@ test('gallery lightbox supports buttons, keys, swipe and Escape', async ({ page 
   await expect(viewer).toBeHidden()
 })
 
+test('ships a placeholder music track so the player works before the real song arrives', async ({ page }) => {
+  const response = await page.request.get('/music/placeholder-theme.m4a')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toMatch(/audio|mp4/)
+  expect((await response.body()).length).toBeGreaterThan(100_000)
+})
+
 test('music starts from the Open Invitation tap and can be paused', async ({ page }) => {
   await page.goto('/')
   // This test's track is published content; wait for it. A real track ships with the code.

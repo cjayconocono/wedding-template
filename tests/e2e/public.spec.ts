@@ -24,7 +24,6 @@ test('hides everything that has not been supplied yet', async ({ page }) => {
   for (const id of ['story', 'entourage', 'gallery', 'gifts', 'guestbook']) await expect(page.locator(`#${id}`)).toHaveCount(0)
   await expect(page.locator('main')).not.toContainText('[Draft')
   await expect(page.locator('#faq details')).toHaveCount(4)
-  await expect(page.getByRole('button', { name: 'Background music' })).toHaveCount(0)
 })
 
 test('counts down to 4 PM Manila time in any device timezone', async ({ browser, baseURL }) => {

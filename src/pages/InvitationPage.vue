@@ -8,6 +8,7 @@ import GallerySection from '../components/wedding/GallerySection.vue'
 import GiftSection from '../components/wedding/GiftSection.vue'
 import GuestbookSection from '../components/wedding/GuestbookSection.vue'
 import HeroSection from '../components/wedding/HeroSection.vue'
+import IntroSplash from '../components/wedding/IntroSplash.vue'
 import InvitationCover from '../components/wedding/InvitationCover.vue'
 import InvitationMessage from '../components/wedding/InvitationMessage.vue'
 import MusicButton from '../components/wedding/MusicButton.vue'
@@ -22,6 +23,17 @@ import { showDrafts, startSite, useSite } from '../composables/useSite'
 startSite()
 const { sections } = useSite()
 const opened = ref(false)
+
+// The 3-second welcome plays once per browser tab. Storage can be blocked (some in-app browsers), so never rely on it.
+const INTRO_KEY = 'dr-intro-seen'
+const seenIntro = () => {
+  try { return sessionStorage.getItem(INTRO_KEY) === '1' } catch { return false }
+}
+const intro = ref(!seenIntro())
+function introDone() {
+  intro.value = false
+  try { sessionStorage.setItem(INTRO_KEY, '1') } catch { /* private mode: it simply plays again next time */ }
+}
 const main = ref<HTMLElement>()
 
 watch(opened, (value) => (document.documentElement.style.overflow = value ? '' : 'hidden'), { immediate: true })
@@ -35,7 +47,8 @@ async function reveal() {
 </script>
 
 <template>
-  <InvitationCover v-if="!opened" @opened="reveal" />
+  <IntroSplash v-if="intro" @done="introDone" />
+  <InvitationCover v-if="!opened" :waiting="intro" @opened="reveal" />
   <div :inert="!opened">
     <p v-if="showDrafts" class="draft">Development preview: drafts visible. Add ?live=1 for the guest view.</p>
     <SiteNav />

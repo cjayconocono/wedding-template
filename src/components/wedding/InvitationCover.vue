@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMusic } from '../../composables/useMusic'
 import { useSite } from '../../composables/useSite'
 import Monogram from '../ui/Monogram.vue'
 import Sampaguita from '../ui/Sampaguita.vue'
 
+const props = defineProps<{ waiting?: boolean }>()
 const emit = defineEmits<{ opened: [] }>()
 const { state, content } = useSite()
 const music = useMusic()
@@ -12,6 +13,14 @@ const opening = ref(false)
 const root = ref<HTMLElement>()
 const guestName = computed(() => state.invitation?.displayName ?? '')
 let timer: ReturnType<typeof setTimeout> | undefined
+const OPENING_MS = 4500 // keep in step with the delays in the <style> block below
+const petals = Array.from({ length: 11 }, (_, n) => ({
+  '--x': `${6 + n * 8.6}%`,
+  '--delay': `${0.6 + ((n * 7) % 11) * 0.09}s`,
+  '--drift': `${(n % 2 ? 1 : -1) * (24 + ((n * 13) % 40))}px`,
+  '--spin': `${(n % 2 ? 1 : -1) * (200 + n * 25)}deg`,
+  '--size': `${0.55 + (n % 3) * 0.16}rem`,
+}))
 
 function open() {
   if (opening.value) return
@@ -19,18 +28,27 @@ function open() {
   const { enabled, src, volume } = content.value.music
   if (enabled) music.play(src, volume) // inside the tap, so autoplay rules allow it
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  timer = setTimeout(() => emit('opened'), reduced ? 50 : 1900)
+  // A slow, unhurried ceremony: seal breaks, flap opens, the card rises, petals fall, then the page appears.
+  timer = setTimeout(() => emit('opened'), reduced ? 50 : OPENING_MS)
 }
 
 // Focus the dialog itself: keyboard users Tab to the button, touch users see no stray ring.
 onMounted(() => root.value?.focus({ preventScroll: true }))
+// While the welcome intro plays the cover is inert; hand focus over once it ends.
+watch(() => props.waiting, async (waiting) => {
+  if (waiting) return
+  await nextTick()
+  root.value?.focus({ preventScroll: true })
+})
 onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div ref="root" tabindex="-1" class="cover pina outline-none" :class="{ opening }" role="dialog" aria-modal="true" aria-labelledby="cover-title">
+  <div ref="root" tabindex="-1" class="cover pina outline-none" :class="{ opening }" :inert="waiting" role="dialog" aria-modal="true" aria-labelledby="cover-title">
     <Sampaguita class="sprig sprig-tl text-toffee" />
     <Sampaguita class="sprig sprig-br text-toffee" />
+
+    <span v-for="(style, n) in petals" :key="n" class="petal" :style="style" aria-hidden="true" />
 
     <div class="inner">
       <p class="eyebrow">The wedding of</p>
@@ -38,6 +56,7 @@ onBeforeUnmount(() => clearTimeout(timer))
       <p class="eyebrow">{{ content.dateLabel }}</p>
 
       <div class="envelope" aria-hidden="true">
+        <div class="glow" />
         <div class="back" />
         <div class="letter card">
           <Monogram class="h-16 w-16 text-choco" />
@@ -84,34 +103,53 @@ onBeforeUnmount(() => clearTimeout(timer))
 .letter {
   left: 6%; right: 6%; top: 5%; height: 90%; z-index: 1;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border: var(--hairline); transition: transform 1s var(--ease-soft) .65s;
+  border: var(--hairline); transition: transform 1.5s var(--ease-soft) 1.9s;
 }
 .front { inset: 0; width: 100%; height: 100%; z-index: 2; }
 .flap {
   left: 0; right: 0; top: 0; height: 58%; z-index: 3; transform-origin: top;
   background: linear-gradient(#d3bf9e, #e0d0b4); clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transition: transform .7s var(--ease-soft) .15s, z-index 0s linear .5s;
+  transition: transform 1.2s var(--ease-soft) .75s, z-index 0s linear 1.35s;
 }
 .seal {
   position: absolute; z-index: 4; left: 50%; top: 56%; translate: -50% -50%;
   width: 22%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 35% 30%, #c58a63, #8d5535 70%); color: #fbf0dc;
   box-shadow: 0 0 0 3px #9c603f, 0 4px 8px rgb(70 45 32 / .45), inset 0 0 0 5px rgb(255 235 200 / .2);
-  transition: opacity .3s, scale .3s;
+  transition: opacity .7s ease .1s, scale .7s ease .1s;
 }
+/* A soft ring of light as the seal gives way. */
+.seal::after { content: ""; position: absolute; inset: -6%; border-radius: 50%; border: 1px solid #bc974c; opacity: 0; }
+.opening .seal::after { animation: ring 1.1s ease-out .1s both; }
+.glow { position: absolute; inset: -40% -30%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, rgb(188 151 76 / .5), transparent); transition: opacity 1.4s ease 1.7s; }
+.opening .glow { opacity: 1; }
+.petal {
+  position: absolute; z-index: 5; top: -2rem; left: var(--x); width: var(--size); height: calc(var(--size) * 1.45);
+  border-radius: 80% 0 80% 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 30% 25%, #fffdf8, #f1e3c8); box-shadow: 0 1px 3px rgb(70 45 32 / .3);
+}
+.opening .petal { animation: fall 3.2s ease-in-out var(--delay) both; }
+@keyframes ring { 0% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: 2.3; } }
+@keyframes fall {
+  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  12% { opacity: .95; }
+  100% { opacity: 0; translate: var(--drift) 105vh; rotate: var(--spin); }
+}
+@keyframes approach { to { scale: 1.1; } }
 .seal span { font-size: calc(var(--w) * .075); }
 .addressee { position: absolute; z-index: 2; bottom: 4%; left: 8%; right: 8%; font-size: calc(var(--w) * .075); line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.inner > :not(.envelope) { transition: opacity .4s ease; }
+.inner > :not(.envelope) { transition: opacity .6s ease; }
 .opening .inner > :not(.envelope) { opacity: 0; }
 /* The card is sealed inside until opened, so don't paint its text before then. */
 .letter > * { visibility: hidden; }
 .opening .letter > * { visibility: visible; }
 .opening .seal { opacity: 0; scale: 1.35; }
-.opening .addressee { opacity: 0; transition: opacity .3s; }
+.opening .addressee { opacity: 0; transition: opacity .5s; }
 .opening .flap { transform: rotateX(180deg); z-index: 0; }
 .opening .letter { transform: translateY(-48%) scale(1.04); }
-.cover.opening { animation: leave .55s ease 1.35s forwards; }
+.opening .envelope { animation: approach 1.2s ease-in-out 3.1s both; }
+.cover.opening { animation: leave .8s ease 3.7s forwards; }
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
 
 /* Phones held sideways: shrink everything so the button stays on screen. */

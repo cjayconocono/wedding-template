@@ -44,11 +44,19 @@ export const settings = (over: DocumentData = {}) => ({
 export async function openInvitation(page: Page, query = '') {
   await page.goto(`/${query}`)
   await page.getByRole('button', { name: 'Open Invitation' }).click()
-  await expect(page.getByRole('dialog', { name: /Donna/ })).toBeHidden()
+  await expect(page.getByRole('dialog', { name: /Donna/ })).toBeHidden({ timeout: 10_000 }) // the opening takes ~4.5 s
 }
 
 /** Every test fails on a script error or a Content-Security-Policy violation. */
-export const test = base.extend<{ problems: string[] }>({
+export const INTRO_KEY = 'dr-intro-seen'
+
+export const test = base.extend<{ problems: string[]; intro: boolean }>({
+  // The 3-second welcome intro is skipped (as for a returning visitor) unless a spec turns it on.
+  intro: [false, { option: true }],
+  page: async ({ page, intro }, use) => {
+    if (!intro) await page.addInitScript((key) => sessionStorage.setItem(key, '1'), INTRO_KEY)
+    await use(page)
+  },
   problems: [
     async ({ page }, use) => {
       const problems: string[] = []
