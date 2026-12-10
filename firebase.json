@@ -4,6 +4,7 @@
     "indexes": "firestore.indexes.json"
   },
   "hosting": {
+    "site": "itsdonnaberain",
     "predeploy": [
       "npm run check:env",
       "npm run build"
