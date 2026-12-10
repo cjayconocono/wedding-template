@@ -3,10 +3,9 @@ import { expect, openInvitation, test } from './helpers'
 const cover = (page: import('@playwright/test').Page) => page.getByRole('dialog', { name: /Donna/ })
 const intro = (page: import('@playwright/test').Page) => page.getByRole('status', { name: /Donna/ })
 
-test.describe('first-visit intro', () => {
-  test.use({ intro: true })
-
-  test('plays for about three seconds, then reveals the envelope, once per visit', async ({ page }) => {
+// These run against a build WITH the intro (project "intro"); every other spec uses a build that skips it.
+test.describe('welcome intro', () => {
+  test('plays for about three seconds, then reveals the envelope, on every load', async ({ page }) => {
     const started = Date.now()
     await page.goto('/')
     await expect(intro(page)).toBeVisible()
@@ -18,9 +17,11 @@ test.describe('first-visit intro', () => {
     await expect(page.locator('.cover')).not.toHaveAttribute('inert', '')
     await expect(page.locator('.cover')).toBeFocused() // keyboard focus is handed to the envelope
 
-    await page.reload() // same tab: a refresh does not replay it
-    await expect(page.getByRole('button', { name: 'Open Invitation' })).toBeVisible()
-    await expect(intro(page)).toHaveCount(0)
+    await page.reload() // every refresh plays it again
+    await expect(intro(page)).toBeVisible()
+    await expect(page.locator('.cover')).toHaveAttribute('inert', '')
+    await expect(intro(page)).toBeHidden({ timeout: 6000 })
+    await expect(page.locator('.cover')).toBeFocused()
   })
 
   test('is short for people who prefer reduced motion', async ({ page }) => {

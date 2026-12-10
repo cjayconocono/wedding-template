@@ -24,15 +24,11 @@ startSite()
 const { sections } = useSite()
 const opened = ref(false)
 
-// The 3-second welcome plays once per browser tab. Storage can be blocked (some in-app browsers), so never rely on it.
-const INTRO_KEY = 'dr-intro-seen'
-const seenIntro = () => {
-  try { return sessionStorage.getItem(INTRO_KEY) === '1' } catch { return false }
-}
-const intro = ref(!seenIntro())
+// The 3-second welcome plays on every load and refresh. Only the e2e build (VITE_SKIP_INTRO) skips it,
+// and `npm run deploy` refuses to publish a build with that flag.
+const intro = ref(import.meta.env.VITE_SKIP_INTRO !== 'true')
 function introDone() {
   intro.value = false
-  try { sessionStorage.setItem(INTRO_KEY, '1') } catch { /* private mode: it simply plays again next time */ }
 }
 const main = ref<HTMLElement>()
 
