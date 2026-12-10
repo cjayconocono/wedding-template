@@ -9,7 +9,7 @@ Playwright 1.65.2.
 | Types | `npm run typecheck` | pass |
 | Unit | `npm test` | 54 / 54 |
 | Security rules | `npm run test:rules` | 25 / 25 |
-| Browser | `npm run test:e2e` | 71 / 71 |
+| Browser | `npm run test:e2e` | 76 / 76 |
 | Build | `npm run build` | pass |
 | Dependencies shipped to guests | `npm audit --omit=dev` | 0 vulnerabilities |
 | Dependencies incl. developer tools | `npm audit` | 15 (14 moderate, 1 high), see below |
